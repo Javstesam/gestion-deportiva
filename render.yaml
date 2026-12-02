@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: gestion-deportiva
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python servidor.py
+    healthCheckPath: /salud
+    disk:
+      name: campeonatos
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: ADMIN_USUARIO
+        sync: false
+      - key: ADMIN_CLAVE
+        sync: false

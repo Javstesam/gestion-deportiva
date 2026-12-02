@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3b2e">
+<title>Consulta · Gestión deportiva</title>
+<style>
+:root{color-scheme:light;--ink:#142a20;--muted:#576b60;--green:#0b3b2e;--line:#dedbcd;--paper:#f3efe4;--gold:#e0be68;font:100% "Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.45}
+.top{background:var(--green);color:white}.top-inner,main{width:min(1060px,100%);margin-inline:auto;padding-inline:clamp(16px,4vw,42px)}
+.top-inner{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand,.account{display:flex;align-items:center;gap:10px}.brand{font-weight:650}.account{flex-wrap:wrap;justify-content:flex-end}.account span{font-size:.86rem;color:#dfebe3;overflow-wrap:anywhere}
+.mark{flex:none;width:27px;height:30px;display:grid;place-items:center;color:var(--green);background:var(--gold);clip-path:polygon(0 8%,50% 0,100% 8%,100% 58%,85% 83%,50% 100%,15% 83%,0 58%)}
+button,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.65}
+.exit{color:white;border:1px solid #829f90;background:transparent;border-radius:7px;padding:7px 12px;font-size:.85rem}
+main{padding-block:clamp(26px,4.5vw,50px)}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}.head>div{min-width:0}
+h1,h2,h3,p{margin:0}h1,h2{line-height:1.14;letter-spacing:-.035em}
+h1{font-size:clamp(2rem,5vw,3rem);overflow-wrap:anywhere}.meta{color:var(--muted);margin-top:7px}.tools{display:flex;gap:10px;align-items:flex-end}
+label{display:block;font-weight:650;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+select,.refresh{border:1px solid #b9c3b9;color:var(--ink);background:#fff;padding:8px 10px;border-radius:8px;max-width:100%;min-height:40px;font-size:.93rem}
+#tournament{max-width:200px}.refresh{font-weight:600}
+.tabs{margin-top:27px;display:flex;gap:6px;border-bottom:1px solid #c9cbbb}
+.tab{border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font-weight:600;padding:10px 14px}
+.tab[aria-pressed=true]{color:var(--green);border-bottom-color:var(--green)}:focus-visible{outline:3px solid #af852c;outline-offset:2px}
+.card{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:19px 23px;border-bottom:1px solid var(--line);background:#fffeff}
+h2{font-size:1.35rem}.filters{display:flex;gap:12px;flex-wrap:wrap}.filters select{max-width:180px}
+.match,.team{display:grid;gap:12px;align-items:center;padding:14px 23px;border-bottom:1px solid #eae8df}.match:last-child,.team:last-child{border-bottom:0}
+.match{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.team{grid-template-columns:1fr auto}.name{font-weight:635;overflow-wrap:anywhere}.home{text-align:right}.score{font:700 1.04rem/1.25 "Segoe UI",system-ui,sans-serif;text-align:center;padding:5px 9px;border-radius:6px;background:#e8f1ea;min-width:60px;color:var(--green);white-space:nowrap}
+.score.upcoming{background:#f3f2ed;color:var(--muted);font-size:.84rem}.details{grid-column:1/-1;color:var(--muted);font-size:.83rem;text-align:center;overflow-wrap:anywhere}
+.date{font-size:.85rem;color:#445b4f;background:#f7f6ef;padding:8px 23px;font-weight:650}.date::first-letter{text-transform:uppercase}
+.team .details{grid-column:auto;text-align:right}.empty{padding:33px 23px;color:var(--muted);text-align:center}.notice:not(:empty){padding:12px 15px;background:#fbe9df;color:#82361b;margin:14px 0;border-radius:8px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
+@media(max-width:680px){.head{display:block}.tools{margin-top:16px}.top-inner{min-height:60px}.account span{max-width:100px;font-size:.75rem}.tab{flex:1;padding:10px 5px}.match,.team,.section-head{padding-inline:15px}.filters select{max-width:145px}.match{gap:8px}.date{padding-inline:15px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner"><div class="brand"><span class="mark" aria-hidden="true">★</span>Gestión deportiva</div>
+<div class="account"><span id="account"></span><button class="exit" id="logout" type="button">Cerrar sesión</button></div></div></header>
+<main>
+  <div class="head"><div><h1 id="title">Consulta de torneos</h1><p class="meta" id="meta"></p></div>
+  <div class="tools"><div id="choose" hidden><label for="tournament">Torneo</label><select id="tournament"></select></div><button class="refresh" id="refresh" type="button">Actualizar</button></div></div>
+  <p class="notice" id="notice" role="alert"></p>
+  <noscript>Activa JavaScript en tu navegador para consultar los torneos.</noscript>
+  <div class="tabs" id="tabs" role="group" aria-label="Secciones" hidden>
+    <button type="button" class="tab" data-view="calendar" aria-pressed="true">Calendario</button>
+    <button type="button" class="tab" data-view="results" aria-pressed="false">Resultados</button>
+    <button type="button" class="tab" data-view="teams" aria-pressed="false">Equipos</button>
+  </div>
+  <section class="card" aria-labelledby="section-title">
+    <div class="section-head"><h2 id="section-title">Calendario</h2>
+      <div class="filters" id="filters" hidden>
+        <div><label for="category">Categoría</label><select id="category"></select></div>
+        <div id="team-filter"><label for="team">Equipo</label><select id="team"></select></div>
+      </div>
+    </div>
+    <div id="content"><p class="empty">Cargando torneos…</p></div>
+    <p role="status" id="summary" class="sr"></p>
+  </section>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const views = {calendar:'Calendario', results:'Resultados', teams:'Equipos'};
+const stages = {octavos:'Octavos de final', cuartos:'Cuartos de final', semifinal:'Semifinal', semifinales:'Semifinales', final:'Final'};
+const statusNames = {programado:'Programado', cancelado:'Cancelado', wo:'Incomparecencia', jugado:'Jugado'};
+let tournaments = [], active = null, view = 'calendar';
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+function options(select, items, selected) {
+  select.replaceChildren(...items.map(([value,label]) => new Option(label,String(value))));
+  if (items.some(item => String(item[0]) === selected)) select.value = selected;
+}
+function fillTeams(selected = '') {
+  const category = el('category').value;
+  const teams = active.teams.filter(t => !category || t.category === category).slice().sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  options(el('team'), [['','Todos'], ...teams.map(t=>[t.id,t.name])], selected);
+}
+function chooseTournament(id, preserve = false) {
+  active = tournaments.find(t=>String(t.id)===id) || tournaments[0];
+  if (!active) {
+    el('tabs').hidden = el('filters').hidden = el('choose').hidden = true;
+    el('title').textContent = 'Consulta de torneos';
+    el('meta').textContent = '';
+    el('section-title').textContent = 'Torneos';
+    el('content').replaceChildren(element('p','empty','Todavía no hay torneos disponibles.'));
+    el('summary').textContent = 'Todavía no hay torneos disponibles.';
+    return;
+  }
+  const oldTeam = preserve ? el('team').value : '';
+  const categories = [...new Set([...active.teams,...active.matches].map(row=>row.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  options(el('category'), [['','Todas'],...categories.map(c=>[c,c])], preserve ? el('category').value : '');
+  fillTeams(oldTeam);
+  el('title').textContent = active.name || 'Torneo';
+  el('meta').textContent = [active.league,active.season].filter(Boolean).join(' · ');
+  el('choose').hidden = tournaments.length < 2;
+  el('tabs').hidden = el('filters').hidden = false;
+  render();
+}
+function played(m) { return ['jugado','wo'].includes(m.status); }
+function scorePresent(value) { return value != null && value !== ''; }
+function matchRow(m, teams) {
+  const row = element('div','match');
+  const home = teams.get(m.homeId), away = teams.get(m.awayId);
+  const hasScore = played(m) && scorePresent(m.scoreHome) && scorePresent(m.scoreAway);
+  row.append(element('span','name home',home?.name || 'Por definir'),
+    element('span',hasScore?'score':'score upcoming',hasScore ? m.scoreHome+' – '+m.scoreAway : (m.time || 'vs.')),
+    element('span','name',away?.name || 'Por definir'));
+  const phase = m.stage ? (stages[m.stage] || m.stage) : (m.round ? 'Jornada '+m.round : '');
+  const penalties = scorePresent(m.tieHome) && scorePresent(m.tieAway) ? 'Penales '+m.tieHome+' – '+m.tieAway : '';
+  const details = [hasScore ? m.time : '',statusNames[m.status] || m.status, penalties, phase, m.category, m.venue].filter(Boolean);
+  row.append(element('div','details',details.join(' · ')));
+  return row;
+}
+const dates = new Intl.DateTimeFormat('es-EC',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function formatDate(value) {
+  const parsed = /^\d{4}-\d\d-\d\d$/.test(value) ? new Date(value+'T12:00:00') : null;
+  return parsed && Number.isFinite(+parsed) ? dates.format(parsed) : 'Fecha por definir';
+}
+function render() {
+  if (!active) return;
+  el('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+  el('section-title').textContent = views[view];
+  el('team-filter').hidden = view === 'teams';
+  const category = el('category').value, teamId = el('team').value;
+  const nodes = document.createDocumentFragment();
+  let count = 0;
+  if (view === 'teams') {
+    const groups = new Map(active.groups.map(g=>[g.id,g.name]));
+    for (const t of [...active.teams].sort((a,b)=>a.name.localeCompare(b.name,'es'))) {
+      if (category && t.category !== category) continue;
+      const row = element('div','team');
+      row.append(element('span','name',t.name),element('span','details',[t.category,groups.get(t.groupId)].filter(Boolean).join(' · ')));
+      nodes.append(row); count++;
+    }
+  } else {
+    const teams = new Map(active.teams.map(t=>[t.id,t]));
+    const matches = active.matches.filter(m=>(view !== 'results' || played(m)) &&
+      (!category || (m.category || teams.get(m.homeId)?.category) === category) &&
+      (!teamId || String(m.homeId)===teamId || String(m.awayId)===teamId));
+    matches.sort((a,b)=>{
+      const date = (a.date||'9999').localeCompare(b.date||'9999');
+      const time = (a.time||'99').localeCompare(b.time||'99');
+      return view === 'results' ? (-date || -time) : (date || time);
+    });
+    let lastDate = null;
+    for (const m of matches) {
+      if (lastDate !== (m.date || '')) {lastDate=m.date || '';nodes.append(element('h3','date',formatDate(lastDate)));}
+      nodes.append(matchRow(m,teams));
+    }
+    count = matches.length;
+  }
+  if (!count) nodes.append(element('p','empty',
+    view==='teams'?'No hay equipos para esta selección.':view==='results'?'Todavía no hay resultados para esta selección.':'No hay partidos para esta selección.'));
+  el('content').replaceChildren(nodes);
+  el('summary').textContent = count+' '+(view==='teams'?'equipos':'partidos')+' en '+views[view].toLowerCase()+'.';
+}
+async function request(path, options) {
+  const res = await fetch(path, {cache:'no-store',...options});
+  if (res.status === 401) { location.replace('/'); throw new Error('La sesión ha finalizado.'); }
+  if (!res.ok) throw new Error('No se pudo completar la solicitud.');
+  return res.json();
+}
+async function refresh() {
+  el('refresh').disabled = true;
+  el('notice').textContent = '';
+  try {
+    const data = await request('/api/consulta');
+    const id = active ? String(active.id) : '';
+    tournaments = data.tournaments;
+    options(el('tournament'),tournaments.map(t=>[t.id,t.name]),id);
+    chooseTournament(el('tournament').value, id === el('tournament').value);
+  } catch {
+    el('notice').textContent = 'No se pudo actualizar la consulta. Comprueba la conexión y pulsa Actualizar.';
+    if (!active) el('content').replaceChildren(element('p','empty','Datos no disponibles.'));
+  } finally { el('refresh').disabled = false; }
+}
+el('refresh').addEventListener('click',refresh);
+el('category').addEventListener('change',()=>{fillTeams(el('team').value);render();});
+el('team').addEventListener('change',render);
+el('tournament').addEventListener('change',()=>chooseTournament(el('tournament').value));
+el('tabs').addEventListener('click',e=>{if (Object.hasOwn(views,e.target.dataset.view)) {view=e.target.dataset.view;render();}});
+el('logout').addEventListener('click',async ()=>{
+  el('logout').disabled = true;
+  try {
+    await request('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    location.replace('/');
+  } catch {
+    el('notice').textContent = 'No se pudo cerrar la sesión. Vuelve a intentarlo.';
+    el('logout').disabled = false;
+  }
+});
+request('/api/session').then(({user})=>{
+  if (!user) {location.replace('/');return;}
+  el('account').textContent = user.username + ' · ' + (user.role==='admin'?'Administrador':'Consulta');
+}).catch(()=>{});
+refresh();
+</script>
+</body>
+</html>

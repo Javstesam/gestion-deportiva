@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b3b2e">
+<title>Acceso · Gestión deportiva</title>
+<style>
+:root{color-scheme:light;--green:#0b3b2e;--ink:#142a20;--muted:#53665c;--line:#c7cec3;--gold:#e0be68;font:100% "Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:32px 20px;background:#f3efe4;color:var(--ink)}
+main{width:min(880px,100%);display:grid;grid-template-columns:.86fr 1.14fr;overflow:hidden;border:1px solid #d8d9cc;border-radius:23px;background:#fff;box-shadow:0 15px 45px #13291b13}
+.cover{position:relative;isolation:isolate;overflow:hidden;min-height:480px;background:linear-gradient(145deg,#0f4837,#072c23);padding:40px;color:#fff;display:flex;align-items:flex-start;flex-direction:column;gap:32px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:650;font-size:.92rem}
+.mark{width:30px;height:34px;display:grid;place-items:center;color:#0b3b2e;background:var(--gold);clip-path:polygon(0 8%,50% 0,100% 8%,100% 58%,85% 83%,50% 100%,15% 83%,0 58%);font-size:1.1rem;line-height:1}
+.cover h2{font-size:clamp(2.1rem,4.3vw,3rem);line-height:1.06;margin:6px 0 0;letter-spacing:-.045em;font-weight:750;max-width:8em}
+.pitch{position:absolute;z-index:-1;color:#81a993;opacity:.38;width:135%;height:46%;bottom:-9%;right:-17%;border:2px solid;transform:rotate(-18deg);background:repeating-linear-gradient(90deg,transparent 0 12.5%,#78ae8a17 12.5% 25%)}
+.pitch::before,.pitch::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.pitch::before{width:82px;height:82px;border:2px solid;border-radius:50%}
+.pitch::after{height:100%;border-left:2px solid}
+.pitch i,.pitch b{position:absolute;top:20%;height:60%;width:18%;border:2px solid}.pitch i{left:-2px}.pitch b{right:-2px}
+.panel{padding:clamp(24px,5vw,50px);min-width:0;align-self:center}
+h1{font-size:clamp(1.7rem,3.2vw,2.15rem);letter-spacing:-.045em;line-height:1.08;margin:0 0 10px}
+p{margin:0}.hint{font-size:.94rem;line-height:1.48;color:var(--muted)}
+form{margin-top:24px}.field{margin-bottom:16px}label{font-size:.9rem;font-weight:650;display:block;margin-bottom:6px}
+input:not([type=checkbox]){display:block;width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;padding:8px 12px}
+.pass-wrap{display:flex;border:1px solid var(--line);border-radius:8px}.pass-wrap input:not([type=checkbox]){border:0;height:42px;min-width:0}
+button{font:inherit;cursor:pointer}.show-pass{flex:none;align-self:stretch;background:transparent;border:0;color:var(--green);font-weight:650;font-size:.83rem;padding:0 10px}
+#remember-row{font-weight:400;display:flex;align-items:center;gap:8px;margin:3px 0 19px}input[type=checkbox]{width:16px;height:16px;accent-color:var(--green)}
+.primary{width:100%;border:0;padding:12px;border-radius:8px;background:var(--green);color:#fff;font-weight:700}.primary:hover{background:#11523e}.primary:disabled{opacity:.65}
+.switch{border-top:1px solid #e3e3d9;margin-top:21px;padding-top:15px;text-align:center}.link{border:0;background:none;color:var(--green);font-size:.92rem;font-weight:650;text-decoration:underline;text-underline-offset:3px;padding:4px 2px}
+#error:not(:empty){margin:0 0 14px;color:#962a20;font-size:.9rem;line-height:1.45}#password-hint{display:block;color:var(--muted);font-size:.82rem;margin-top:5px}
+:focus-visible{outline:3px solid #a77d22;outline-offset:2px}[hidden],#remember-row[hidden],#password-hint[hidden]{display:none!important}
+@media(max-width:640px){body{padding:16px}.cover{min-height:0;padding:22px 26px;gap:12px}.cover h2{font-size:1.7rem;max-width:none}.pitch{width:46%;height:122%;right:-11%;bottom:-23%}.pitch::before{width:44px;height:44px}main{grid-template-columns:1fr}.panel{padding:27px 24px}}
+</style>
+</head>
+<body>
+<main>
+  <section class="cover" aria-label="Gestión deportiva">
+    <div class="brand"><span class="mark" aria-hidden="true">★</span>Gestión deportiva</div>
+    <h2>Centro de torneos</h2>
+    <div class="pitch" aria-hidden="true"><i></i><b></b></div>
+  </section>
+  <section class="panel" aria-labelledby="heading">
+    <h1 id="heading">Iniciar sesión</h1>
+    <p class="hint" id="intro">Ingresa con tu cuenta del torneo.</p>
+    <noscript>Activa JavaScript en tu navegador para ingresar al torneo.</noscript>
+    <form id="auth" hidden>
+      <div class="field"><label for="user">Usuario</label><input id="user" name="username" required maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+      <div class="field"><label for="pass">Contraseña</label><div class="pass-wrap">
+        <input id="pass" name="password" type="password" maxlength="128" required autocomplete="current-password" aria-describedby="password-hint">
+        <button type="button" id="show-pass" class="show-pass" aria-label="Mostrar contraseña">Mostrar</button>
+      </div><small id="password-hint" hidden>Usa entre 10 y 128 caracteres.</small></div>
+      <div class="field" id="repeat-row" hidden><label for="repeat">Confirmar contraseña</label><input id="repeat" name="confirm" type="password" autocomplete="new-password"></div>
+      <label id="remember-row"><input id="remember" type="checkbox"> Mantener sesión iniciada</label>
+      <p role="alert" id="error"></p>
+      <button class="primary" id="submit" type="submit">Ingresar</button>
+    </form>
+    <div class="switch" id="switch" hidden><button type="button" class="link" id="change-mode">Crear cuenta de consulta</button></div>
+    <button id="retry" hidden type="button" class="link">Reintentar conexión</button>
+  </section>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const modes = {
+  login: ['Iniciar sesión', 'Ingresa con tu cuenta del torneo.', 'Ingresar'],
+  register: ['Cuenta de consulta', 'Crea tu cuenta para ver los equipos, el calendario y los resultados.', 'Crear cuenta'],
+  setup: ['Primer administrador', 'Crea la cuenta que administrará los torneos y los accesos en este equipo.', 'Crear administrador']
+};
+let mode = 'login';
+
+function setMode(next) {
+  mode = next;
+  const creating = mode !== 'login';
+  const [heading, intro, action] = modes[mode];
+  el('heading').textContent = heading;
+  el('intro').textContent = intro;
+  el('submit').textContent = action;
+  el('remember-row').hidden = creating;
+  el('repeat-row').hidden = !creating;
+  el('repeat').required = creating;
+  el('pass').autocomplete = creating ? 'new-password' : 'current-password';
+  el('password-hint').hidden = !creating;
+  el('pass').minLength = creating ? 10 : 1;
+  el('user').minLength = creating ? 3 : 1;
+  el('auth').reset();
+  el('error').textContent = '';
+  el('switch').hidden = mode === 'setup';
+  el('change-mode').textContent = creating ? 'Volver al inicio de sesión' : 'Crear cuenta de consulta';
+  el('pass').type = el('repeat').type = 'password';
+  el('show-pass').textContent = 'Mostrar';
+  el('show-pass').setAttribute('aria-label', 'Mostrar contraseña');
+  el('auth').hidden = false;
+}
+function destination(user) {
+  location.replace(user.role === 'admin' ? '/app' : '/consulta');
+}
+async function start() {
+  el('retry').hidden = true;
+  try {
+    const result = await fetch('/api/session', {cache:'no-store'});
+    if (!result.ok) throw new Error();
+    const session = await result.json();
+    if (session.user) { destination(session.user); return; }
+    setMode(session.setup ? 'setup' : 'login');
+  } catch {
+    el('intro').textContent = 'No se pudo conectar con el servidor. Comprueba que esté en ejecución.';
+    el('retry').hidden = false;
+  }
+}
+el('retry').addEventListener('click', start);
+el('change-mode').addEventListener('click', () => {
+  setMode(mode === 'login' ? 'register' : 'login');
+  el('user').focus();
+});
+el('show-pass').addEventListener('click', () => {
+  const show = el('pass').type === 'password';
+  el('pass').type = el('repeat').type = show ? 'text' : 'password';
+  el('show-pass').textContent = show ? 'Ocultar' : 'Mostrar';
+  el('show-pass').setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+});
+el('auth').addEventListener('submit', async event => {
+  event.preventDefault();
+  el('error').textContent = '';
+  if (mode !== 'login' && el('repeat').value !== el('pass').value) {
+    el('error').textContent = 'Las contraseñas deben coincidir.';
+    el('repeat').focus();
+    return;
+  }
+  el('submit').disabled = el('change-mode').disabled = true;
+  try {
+    const result = await fetch('/api/' + mode, {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:el('user').value.trim(), password:el('pass').value, remember:mode === 'login' && el('remember').checked})});
+    const data = await result.json();
+    if (!result.ok) throw new Error(data.error || 'No se pudo completar el acceso.');
+    destination(data.user);
+  } catch (error) {
+    el('error').textContent = error instanceof TypeError ? 'No se pudo conectar con el servidor.' : error.message;
+  } finally {
+    el('submit').disabled = el('change-mode').disabled = false;
+  }
+});
+start();
+</script>
+</body>
+</html>
